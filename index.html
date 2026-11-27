@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANIHOST - Better Than Tiiny</title>
+<style>*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#0f172a;color:#fff;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}h1{color:#f472b6;margin:0}.badge{background:#ec4899;padding:4px 10px;border-radius:20px;font-size:12px}.card{background:#1e293b;padding:16px;border-radius:16px;margin-top:14px}input,textarea{width:100%;padding:12px;border-radius:10px;border:0;margin-top:10px}textarea{height:170px}button{background:#ec4899;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}.ghost{background:#334155}#link{background:#0f172a;padding:12px;border-radius:10px;margin-top:12px;word-break:break-all}#preview{border:1px solid #334155;border-radius:10px;margin-top:10px;overflow:hidden;background:#fff;color:#000;min-height:80px}iframe{width:100%;height:200px;border:0}</style>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+</head><body>
+<div id="app">
+<div class="top"><h1>SANIHOST 🚀</h1><span class="badge">By Sani Zakariyya</span></div>
+<p>Better than Tiiny. Secure. Big projects work here.</p>
+<div class="card">
+<input id="name" placeholder="Project name e.g School Form">
+<input id="pin" type="password" placeholder="Enter YOUR Security PIN to publish">
+<textarea id="code" placeholder="Paste your HTML project here..."></textarea>
+<button onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
+<div id="preview"></div>
+<button id="pubBtn">🔒 PUBLISH SECURELY - GET REAL LINK</button>
+<div id="link"></div><p id="status"></p>
+</div>
+<p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Visitors can only view links.</p>
+</div>
+<script type="module">
+import {initializeApp} from "firebase/app";
+import {getFirestore,collection,addDoc,doc,getDoc} from "firebase/firestore";
+const MY_PIN="80917074";
+const firebaseConfig={apiKey:"AIzaSyCDi9BSXFWRcs6yvNKFL8TBEtc_ZYxDzVg",authDomain:"sanihost-5fe18.firebaseapp.com",projectId:"sanihost-5fe18",storageBucket:"sanihost-5fe18.firebasestorage.app",messagingSenderId:"492713814260",appId:"1:492713814260:web:d6593521c59f866ee6d6a1"};
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+window.preview=()=>{document.getElementById('preview').innerHTML='<iframe srcdoc="'+document.getElementById('code').value.replace(/"/g,'&quot;')+'"></iframe>';};
+const params=new URLSearchParams(location.search);
+const id=params.get('id');
+if(id){
+  document.getElementById('app').innerHTML='<p>Loading your secure project...</p>';
+  const snap=await getDoc(doc(db,"projects",id));
+  if(snap.exists()){document.open();document.write(snap.data().code);document.close();}
+  else{document.getElementById('app').innerHTML='Project not found or deleted.';}
+} else {
+  document.getElementById('pubBtn').onclick=async()=>{
+    const code=document.getElementById('code').value;
+    const name=document.getElementById('name').value||'My Project';
+    const pin=document.getElementById('pin').value;
+    if(pin!==MY_PIN){alert('Wrong PIN. Only Sani can publish.');return;}
+    if(!code){alert('Paste your code first');return;}
+    document.getElementById('status').innerText='Publishing securely... wait small';
+    try{
+      const ref=await addDoc(collection(db,"projects"),{code:code,name:name,createdAt:Date.now()});
+      const link=location.origin+location.pathname+'?id='+ref.id;
+      document.getElementById('link').innerHTML='<b>'+name+' is LIVE! 🔥</b><br><br>'+link+'<br><br><button onclick="navigator.clipboard.writeText(\''+link+'\')">COPY LINK</button>';
+      document.getElementById('status').innerText='Done. Send only this link to people.';
+    }catch(e){document.getElementById('status').innerText='Error: '+e.message;}
+  };
+}
+</script></body></html>
