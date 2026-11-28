@@ -1,52 +1,158 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SANIHOST - Better Than Tiiny</title>
-<style>*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#0f172a;color:#fff;padding:16px}.top{display:flex;justify-content:space-between;align-items:center}h1{color:#f472b6;margin:0}.badge{background:#ec4899;padding:4px 10px;border-radius:20px;font-size:12px}.card{background:#1e293b;padding:16px;border-radius:16px;margin-top:14px}input,textarea{width:100%;padding:12px;border-radius:10px;border:0;margin-top:10px}textarea{height:170px}button{background:#ec4899;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}.ghost{background:#334155}#link{background:#0f172a;padding:12px;border-radius:10px;margin-top:12px;word-break:break-all}#preview{border:1px solid #334155;border-radius:10px;margin-top:10px;overflow:hidden;background:#fff;color:#000;min-height:80px}iframe{width:100%;height:200px;border:0}</style>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANIZAKSON - Better Than Tiiny</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;background:#0f172a;color:#fff;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{color:#f472b6;margin:0;font-size:26px}
+.badge{background:#ec4899;padding:4px 10px;border-radius:20px;font-size:12px}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin-top:14px}
+label{font-size:13px;opacity:.9;display:block;margin-top:14px;font-weight:bold}
+input,textarea,select{width:100%;padding:13px;border-radius:10px;border:0;margin-top:6px;background:#fff;color:#000;font-size:15px}
+textarea{height:170px;font-family:monospace}
+button{background:#ec4899;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:bold;width:100%;margin-top:12px;cursor:pointer;font-size:15px}
+.ghost{background:#334155}
+.small{font-size:13px;opacity:.8}
+.sub-wrap{display:flex;align-items:center;gap:6px;margin-top:6px}
+.sub-wrap input{flex:1}
+.sub-wrap span{white-space:nowrap;font-weight:bold;color:#f472b6;font-size:13px}
+#link{background:#0f172a;padding:12px;border-radius:10px;margin-top:12px;word-break:break-all}
+#preview{border:1px solid #334155;border-radius:10px;margin-top:10px;overflow:hidden;background:#fff;color:#000;min-height:80px}
+iframe{width:100%;height:220px;border:0}
+pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-size:13px}
+.file-box{background:#0f172a;padding:12px;border-radius:10px;margin-top:6px;border:1px dashed #ec4899;text-align:center}
+.file-box input{display:none}
+.file-label{display:block;background:#334155;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold}
+#fileName{font-size:13px;margin-top:8px;opacity:.9}
+.success{color:#22c55e}
+.error{color:#f87171}
+</style>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
-</head><body>
+</head>
+<body>
 <div id="app">
-<div class="top"><h1>SANIHOST 🚀</h1><span class="badge">By Sani Zakariyya</span></div>
-<p>Better than Tiiny. Secure. Big projects work here.</p>
-<div class="card">
-<input id="name" placeholder="Project name e.g School Form">
-<input id="pin" type="password" placeholder="Enter YOUR Security PIN to publish">
-<textarea id="code" placeholder="Paste your HTML project here..."></textarea>
-<button onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
-<div id="preview"></div>
-<button id="pubBtn">🔒 PUBLISH SECURELY - GET REAL LINK</button>
-<div id="link"></div><p id="status"></p>
-</div>
-<p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Visitors can only view links.</p>
+  <div class="top"><h1>SANIZAKSON 🚀</h1><span class="badge">By Sani Zakariyya Usman</span></div>
+  <p>Better than Tiiny. Secure. Beautiful. Any language works here.</p>
+  <div class="card">
+    <label>1. Choose Your Link FIRST 👇</label>
+    <div class="sub-wrap">
+      <input id="subdomain" placeholder="e.g sani" autocomplete="off">
+      <span>.sanizakson.com</span>
+    </div>
+    <p class="small" id="liveLink">Your link will be: <b>...</b></p>
+    <p class="small" id="subStatus"></p>
+    <label>2. Project Name</label>
+    <input id="name" placeholder="Project name e.g School Form">
+    <label>3. Upload File - ANY Programming Language</label>
+    <div class="file-box">
+      <label class="file-label" for="fileInput">📁 TAP TO UPLOAD FILE - HTML, CSS, JS, Python, Any Language</label>
+      <input type="file" id="fileInput">
+      <div id="fileName">No file chosen yet. You can also paste below.</div>
+    </div>
+    <label>Or Paste / Write Code Here</label>
+    <textarea id="code" placeholder="Paste your code here... OR upload a file above, it will appear here automatically."></textarea>
+    <label>File Type (Auto Detected)</label>
+    <select id="fileType">
+      <option value="html">HTML - Show as Website</option>
+      <option value="code">Other Language - Show as Beautiful Code</option>
+    </select>
+    <button class="ghost" onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
+    <div id="preview"></div>
+    <label>4. Your Security PIN To Publish</label>
+    <input id="pin" type="password" placeholder="Enter YOUR Security PIN to publish">
+    <button id="pubBtn">🔒 PUBLISH SECURELY - GET MY .sanizakson.com LINK</button>
+    <div id="link"></div>
+    <p id="status"></p>
+  </div>
+  <p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Visitors can only view links. Powered by SANIZAKSON.</p>
 </div>
 <script type="module">
 import {initializeApp} from "firebase/app";
-import {getFirestore,collection,addDoc,doc,getDoc} from "firebase/firestore";
+import {getFirestore,collection,doc,getDoc,setDoc} from "firebase/firestore";
 const MY_PIN="80917074";
 const firebaseConfig={apiKey:"AIzaSyCDi9BSXFWRcs6yvNKFL8TBEtc_ZYxDzVg",authDomain:"sanihost-5fe18.firebaseapp.com",projectId:"sanihost-5fe18",storageBucket:"sanihost-5fe18.firebasestorage.app",messagingSenderId:"492713814260",appId:"1:492713814260:web:d6593521c59f866ee6d6a1"};
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
-window.preview=()=>{document.getElementById('preview').innerHTML='<iframe srcdoc="'+document.getElementById('code').value.replace(/"/g,'&quot;')+'"></iframe>';};
+const subInput=document.getElementById('subdomain');
+const liveLink=document.getElementById('liveLink');
+const subStatus=document.getElementById('subStatus');
+subInput.addEventListener('input',()=>{
+  let v=subInput.value.toLowerCase().replace(/[^a-z0-9-]/g,'');
+  subInput.value=v;
+  if(!v){ liveLink.innerHTML='Your link will be: <b>...</b>'; return; }
+  liveLink.innerHTML='Your link will be: <b>'+v+'.sanizakson.com</b>';
+  checkSub(v);
+});
+async function checkSub(v){
+  try{
+    const snap=await getDoc(doc(db,"projects",v));
+    if(snap.exists()){ subStatus.innerHTML='<span class="error">❌ Taken! Try another name.</span>'; }
+    else { subStatus.innerHTML='<span class="success">✅ Available! Good name.</span>'; }
+  }catch(e){ subStatus.innerHTML=''; }
+}
+document.getElementById('fileInput').addEventListener('change', (e)=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  document.getElementById('fileName').innerText='You uploaded: '+file.name+' ('+file.size+' bytes)';
+  const reader=new FileReader();
+  reader.onload=()=>{
+    document.getElementById('code').value=reader.result;
+    const ext=file.name.split('.').pop().toLowerCase();
+    const typeSel=document.getElementById('fileType');
+    if(ext==='html' || ext==='htm'){ typeSel.value='html'; } else { typeSel.value='code'; }
+    const nameBox=document.getElementById('name');
+    if(!nameBox.value) nameBox.value=file.name;
+  };
+  reader.readAsText(file);
+});
+window.preview=()=>{
+  const code=document.getElementById('code').value;
+  const type=document.getElementById('fileType').value;
+  const box=document.getElementById('preview');
+  if(!code){ box.innerHTML='<p style="padding:12px;color:#000">Upload or paste code first.</p>'; return; }
+  if(type==='html'){ box.innerHTML='<iframe srcdoc="'+code.replace(/"/g,'&quot;')+'"></iframe>'; }
+  else { const safe=code.replace(/</g,'&lt;').replace(/>/g,'&gt;'); box.innerHTML='<pre>'+safe+'</pre>'; }
+};
 const params=new URLSearchParams(location.search);
 const id=params.get('id');
-if(id){
-  document.getElementById('app').innerHTML='<p>Loading your secure project...</p>';
-  const snap=await getDoc(doc(db,"projects",id));
-  if(snap.exists()){document.open();document.write(snap.data().code);document.close();}
-  else{document.getElementById('app').innerHTML='Project not found or deleted.';}
+const sub=params.get('site');
+const viewId = sub || id;
+if(viewId){
+  document.getElementById('app').innerHTML='<p>Loading your secure project from SANIZAKSON...</p>';
+  const snap=await getDoc(doc(db,"projects",viewId));
+  if(snap.exists()){
+    const data=snap.data();
+    if(data.fileType==='code'){ document.open(); document.write('<pre style="font-family:monospace;padding:16px;white-space:pre-wrap">'+data.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>'); document.close(); }
+    else { document.open(); document.write(data.code); document.close(); }
+  } else { document.getElementById('app').innerHTML='Project not found. This sanizakson.com name is free!'; }
 } else {
   document.getElementById('pubBtn').onclick=async()=>{
     const code=document.getElementById('code').value;
     const name=document.getElementById('name').value||'My Project';
     const pin=document.getElementById('pin').value;
-    if(pin!==MY_PIN){alert('Wrong PIN. Only Sani can publish.');return;}
-    if(!code){alert('Paste your code first');return;}
-    document.getElementById('status').innerText='Publishing securely... wait small';
+    let subdomain=subInput.value.trim().toLowerCase();
+    const fileType=document.getElementById('fileType').value;
+    if(!subdomain){ alert('Write your subdomain first! e.g sani'); return; }
+    if(!/^[a-z0-9-]{3,30}$/.test(subdomain)){ alert('Subdomain must be 3-30 letters, numbers, - only. No space.'); return; }
+    if(pin!==MY_PIN){ alert('Wrong PIN. Only Sani can publish.'); return; }
+    if(!code){ alert('Upload a file or paste your code first'); return; }
+    document.getElementById('status').innerText='Checking if '+subdomain+'.sanizakson.com is free...';
     try{
-      const ref=await addDoc(collection(db,"projects"),{code:code,name:name,createdAt:Date.now()});
-      const link=location.origin+location.pathname+'?id='+ref.id;
-      document.getElementById('link').innerHTML='<b>'+name+' is LIVE! 🔥</b><br><br>'+link+'<br><br><button onclick="navigator.clipboard.writeText(\''+link+'\')">COPY LINK</button>';
+      const existing=await getDoc(doc(db,"projects",subdomain));
+      if(existing.exists()){ alert('This name is taken! Try another subdomain.'); return; }
+      document.getElementById('status').innerText='Publishing securely... wait small';
+      await setDoc(doc(db,"projects",subdomain),{code:code,name:name,subdomain:subdomain,fileType:fileType,createdAt:Date.now()});
+      const link=location.origin+location.pathname+'?site='+subdomain;
+      const pretty=subdomain+'.sanizakson.com';
+      document.getElementById('link').innerHTML='<b>'+name+' is LIVE! 🔥</b><br><br>Your SANIZAKSON name: <b>'+pretty+'</b><br><br>Real share link:<br>'+link+'<br><br><button onclick="navigator.clipboard.writeText(\''+link+'\')">COPY LINK</button>';
       document.getElementById('status').innerText='Done. Send only this link to people.';
-    }catch(e){document.getElementById('status').innerText='Error: '+e.message;}
+    }catch(e){ document.getElementById('status').innerText='Error: '+e.message; }
   };
 }
-</script></body></html>
+</script>
+</body>
+</html>
