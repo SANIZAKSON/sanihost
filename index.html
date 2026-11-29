@@ -3,13 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SANIZAKSON - Better Than Tiiny</title>
+<title>SANIZAKSON - Host + App Maker</title>
+<link id="manifestLink" rel="manifest" href="">
+<meta name="theme-color" content="#ec4899">
+<script>
+// === MANIFEST IS INSIDE THIS ONE CODE - NO SEPARATE FILE NEEDED ===
+const myManifest = {
+  name: "SANIZAKSON - Host + App Maker",
+  short_name: "SANIZAKSON",
+  description: "Better than Tiiny - Make Website Link and Real APK in one place. By Sani Zakariyya Usman, Pambegua",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0f172a",
+  theme_color: "#ec4899",
+  icons: [
+    {src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>", sizes: "192x192", type: "image/svg+xml"},
+    {src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>", sizes: "512x512", type: "image/svg+xml"}
+  ]
+};
+const blob = new Blob([JSON.stringify(myManifest)], {type: "application/json"});
+document.getElementById("manifestLink").href = URL.createObjectURL(blob);
+</script>
 <style>
 *{box-sizing:border-box}
 body{font-family:sans-serif;margin:0;background:#0f172a;color:#fff;padding:16px}
 .top{display:flex;justify-content:space-between;align-items:center}
 h1{color:#f472b6;margin:0;font-size:26px}
 .badge{background:#ec4899;padding:4px 10px;border-radius:20px;font-size:12px}
+.tabs{display:flex;gap:10px;margin-top:16px}
+.tab-btn{flex:1;padding:14px;border-radius:12px;border:0;font-weight:bold;cursor:pointer;font-size:15px;background:#334155;color:#fff}
+.tab-btn.active{background:#ec4899}
 .card{background:#1e293b;padding:16px;border-radius:16px;margin-top:14px}
 label{font-size:13px;opacity:.9;display:block;margin-top:14px;font-weight:bold}
 input,textarea,select{width:100%;padding:13px;border-radius:10px;border:0;margin-top:6px;background:#fff;color:#000;font-size:15px}
@@ -30,129 +53,124 @@ pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-s
 #fileName{font-size:13px;margin-top:8px;opacity:.9}
 .success{color:#22c55e}
 .error{color:#f87171}
+.icon-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.icon-btn{font-size:26px;padding:10px;border:2px solid #334155;border-radius:12px;background:#0f172a;cursor:pointer;width:auto}
+.icon-btn.active{border-color:#ec4899;background:#ec4899}
+#appResult{display:none;background:#0f172a;padding:14px;border-radius:12px;margin-top:14px}
+.apk-btn{display:block;background:#ea580c;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold;text-align:center;margin-top:10px}
 </style>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 </head>
 <body>
 <div id="app">
-  <div class="top"><h1>SANIZAKSON 🚀</h1><span class="badge">By Sani Zakariyya Usman</span></div>
-  <p>Better than Tiiny. Secure. Beautiful. Any language works here.</p>
-  <div class="card">
-    <label>1. Choose Your Link FIRST 👇</label>
-    <div class="sub-wrap">
-      <input id="subdomain" placeholder="e.g sani" autocomplete="off">
-      <span>.sanizakson.com</span>
-    </div>
-    <p class="small" id="liveLink">Your link will be: <b>...</b></p>
-    <p class="small" id="subStatus"></p>
-    <label>2. Project Name</label>
-    <input id="name" placeholder="Project name e.g School Form">
-    <label>3. Upload File - ANY Programming Language</label>
-    <div class="file-box">
-      <label class="file-label" for="fileInput">📁 TAP TO UPLOAD FILE - HTML, CSS, JS, Python, Any Language</label>
-      <input type="file" id="fileInput">
-      <div id="fileName">No file chosen yet. You can also paste below.</div>
-    </div>
-    <label>Or Paste / Write Code Here</label>
-    <textarea id="code" placeholder="Paste your code here... OR upload a file above, it will appear here automatically."></textarea>
-    <label>File Type (Auto Detected)</label>
-    <select id="fileType">
-      <option value="html">HTML - Show as Website</option>
-      <option value="code">Other Language - Show as Beautiful Code</option>
-    </select>
-    <button class="ghost" onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
-    <div id="preview"></div>
-    <label>4. Your Security PIN To Publish</label>
-    <input id="pin" type="password" placeholder="Enter YOUR Security PIN to publish">
-    <button id="pubBtn">🔒 PUBLISH SECURELY - GET MY .sanizakson.com LINK</button>
-    <div id="link"></div>
-    <p id="status"></p>
-  </div>
-  <p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Visitors can only view links. Powered by SANIZAKSON.</p>
+<div class="top"><h1>SANIZAKSON 🚀</h1><span class="badge">By Sani Zakariyya Usman</span></div>
+<p>Better than Tiiny. Host + App Maker in ONE Link. Secure. Beautiful.</p>
+<div class="tabs">
+<button class="tab-btn active" id="tabHost" onclick="showTab('host')">🌐 MAKE WEBSITE LINK</button>
+<button class="tab-btn" id="tabApp" onclick="showTab('app')">📱 MAKE APP</button>
 </div>
+
+<div id="hostSection" class="card">
+<label>1. Choose Your Link FIRST 👇</label>
+<div class="sub-wrap"><input id="subdomain" placeholder="e.g sani" autocomplete="off"><span>.sanizakson.com</span></div>
+<p class="small" id="liveLink">Your link will be: <b>...</b></p>
+<p class="small" id="subStatus"></p>
+<label>2. Project Name</label>
+<input id="name" placeholder="Project name e.g School Form">
+<label>3. Upload File - ANY Programming Language</label>
+<div class="file-box"><label class="file-label" for="fileInput">📁 TAP TO UPLOAD FILE</label><input type="file" id="fileInput"><div id="fileName">No file chosen yet.</div></div>
+<label>Or Paste / Write Code Here</label>
+<textarea id="code" placeholder="Paste your code here..."></textarea>
+<label>File Type</label>
+<select id="fileType"><option value="html">HTML - Show as Website</option><option value="code">Other Language - Show as Beautiful Code</option></select>
+<button class="ghost" onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
+<div id="preview"></div>
+<label>4. Your Security PIN To Publish</label>
+<input id="pin" type="password" placeholder="Enter YOUR Security PIN">
+<button id="pubBtn">🔒 PUBLISH SECURELY - GET MY .sanizakson.com LINK</button>
+<div id="link"></div><p id="status"></p>
+<p class="small">After you get your link, go to Tab 2 - MAKE APP - paste that link there to turn it to APK!</p>
+</div>
+
+<div id="appSection" class="card" style="display:none">
+<h2 style="color:#f472b6;margin:0">✨ SANI APP MAKER V2 ✨</h2>
+<p class="small">Turn your link to REAL APK. Real Icon. Shows in Xender. No Chrome symbol.</p>
+<label>1. App Name</label>
+<input id="appName" placeholder="Example: My School App">
+<label>2. Your Website Link (from Tab 1)</label>
+<input id="appLink" placeholder="Paste your sanizakson link here">
+<label>3. Choose Icon - Your Picture OR Symbol</label>
+<input type="file" id="appPic" accept="image/*">
+<p class="small">Or pick a symbol:</p>
+<div class="icon-row">
+<button class="icon-btn" onclick="pickSym(this,'🏫')">🏫</button>
+<button class="icon-btn" onclick="pickSym(this,'🎓')">🎓</button>
+<button class="icon-btn" onclick="pickSym(this,'🛒')">🛒</button>
+<button class="icon-btn" onclick="pickSym(this,'🏪')">🏪</button>
+<button class="icon-btn" onclick="pickSym(this,'🕌')">🕌</button>
+<button class="icon-btn" onclick="pickSym(this,'⭐')">⭐</button>
+<button class="icon-btn" onclick="pickSym(this,'📚')">📚</button>
+</div>
+<label>4. Choose Colour</label>
+<select id="appColor"><option value="#065f46">Green - Pambegua Green</option><option value="#1e40af">Blue</option><option value="#b45309">Gold</option><option value="#ec4899">Pink - SANIZAKSON</option></select>
+<label>5. Permission Code From Sani</label>
+<input id="appPin" type="password" placeholder="Enter Permission Code From Sani">
+<button onclick="buildApp()">🚀 BUILD MY REAL APK</button>
+<div id="appResult">
+<h3 id="resAppName"></h3>
+<p id="resAppInfo" class="small"></p>
+<a id="apkLink" class="apk-btn" href="#" target="_blank">📦 CLICK HERE - BUILD APK ON PWABuilder</a>
+<a id="openAppLink" href="#" target="_blank" style="display:block;background:#22c55e;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;text-align:center;margin-top:10px;">👀 PREVIEW MY APP</a>
+<p class="small" style="margin-top:10px">In PWABuilder: Touch Edit Your Manifest -> Upload your icon picture -> Touch Package -> Android -> Download APK. That APK will show in Xender.</p>
+</div>
+</div>
+<p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Powered by SANIZAKSON - Pambegua, Kubau, Kaduna. or call sani for code phone=08142555615, 09032287375</p>
+</div>
+
+<script>
+function showTab(t){
+  document.getElementById('hostSection').style.display = t==='host' ? 'block' : 'none';
+  document.getElementById('appSection').style.display = t==='app' ? 'block' : 'none';
+  document.getElementById('tabHost').classList.toggle('active', t==='host');
+  document.getElementById('tabApp').classList.toggle('active', t==='app');
+}
+let chosenSym="⭐"; let chosenPic="";
+function pickSym(btn,s){ chosenSym=s; chosenPic=""; document.querySelectorAll('.icon-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+document.getElementById('appPic').addEventListener('change', function(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=function(ev){ chosenPic=ev.target.result; chosenSym=""; alert("Your picture is ready as icon! Remember to upload same picture in PWABuilder as icon."); }; r.readAsDataURL(f);
+});
+function buildApp(){
+  let name=document.getElementById('appName').value.trim();
+  let link=document.getElementById('appLink').value.trim();
+  let pin=document.getElementById('appPin').value.trim();
+  if(!name || !link){ alert("Write App Name and Website Link first"); return; }
+  if(!link.startsWith("http")) link="https://"+link;
+  if(pin!=="80917074"){ alert("❌ Wrong Permission Code! Call Sani: 08142555615 / 09032287375"); return; }
+  document.getElementById('resAppName').innerText="✅ "+name+" is Ready!";
+  document.getElementById('resAppInfo').innerText="Link: "+link+" | Icon: "+(chosenPic?"Your Picture":chosenSym);
+  document.getElementById('apkLink').href="https://www.pwabuilder.com/packaging?url="+encodeURIComponent(link);
+  document.getElementById('openAppLink').href=link;
+  document.getElementById('appResult').style.display='block';
+  document.getElementById('appResult').scrollIntoView({behavior:'smooth'});
+}
+</script>
+
 <script type="module">
 import {initializeApp} from "firebase/app";
-import {getFirestore,collection,doc,getDoc,setDoc} from "firebase/firestore";
+import {getFirestore,doc,getDoc,setDoc} from "firebase/firestore";
 const MY_PIN="80917074";
 const firebaseConfig={apiKey:"AIzaSyCDi9BSXFWRcs6yvNKFL8TBEtc_ZYxDzVg",authDomain:"sanihost-5fe18.firebaseapp.com",projectId:"sanihost-5fe18",storageBucket:"sanihost-5fe18.firebasestorage.app",messagingSenderId:"492713814260",appId:"1:492713814260:web:d6593521c59f866ee6d6a1"};
-const app=initializeApp(firebaseConfig);
-const db=getFirestore(app);
+const app=initializeApp(firebaseConfig); const db=getFirestore(app);
 const subInput=document.getElementById('subdomain');
-const liveLink=document.getElementById('liveLink');
-const subStatus=document.getElementById('subStatus');
-subInput.addEventListener('input',()=>{
-  let v=subInput.value.toLowerCase().replace(/[^a-z0-9-]/g,'');
-  subInput.value=v;
-  if(!v){ liveLink.innerHTML='Your link will be: <b>...</b>'; return; }
-  liveLink.innerHTML='Your link will be: <b>'+v+'.sanizakson.com</b>';
-  checkSub(v);
-});
-async function checkSub(v){
-  try{
-    const snap=await getDoc(doc(db,"projects",v));
-    if(snap.exists()){ subStatus.innerHTML='<span class="error">❌ Taken! Try another name.</span>'; }
-    else { subStatus.innerHTML='<span class="success">✅ Available! Good name.</span>'; }
-  }catch(e){ subStatus.innerHTML=''; }
-}
-document.getElementById('fileInput').addEventListener('change', (e)=>{
-  const file=e.target.files[0];
-  if(!file) return;
-  document.getElementById('fileName').innerText='You uploaded: '+file.name+' ('+file.size+' bytes)';
-  const reader=new FileReader();
-  reader.onload=()=>{
-    document.getElementById('code').value=reader.result;
-    const ext=file.name.split('.').pop().toLowerCase();
-    const typeSel=document.getElementById('fileType');
-    if(ext==='html' || ext==='htm'){ typeSel.value='html'; } else { typeSel.value='code'; }
-    const nameBox=document.getElementById('name');
-    if(!nameBox.value) nameBox.value=file.name;
-  };
-  reader.readAsText(file);
-});
-window.preview=()=>{
-  const code=document.getElementById('code').value;
-  const type=document.getElementById('fileType').value;
-  const box=document.getElementById('preview');
-  if(!code){ box.innerHTML='<p style="padding:12px;color:#000">Upload or paste code first.</p>'; return; }
-  if(type==='html'){ box.innerHTML='<iframe srcdoc="'+code.replace(/"/g,'&quot;')+'"></iframe>'; }
-  else { const safe=code.replace(/</g,'&lt;').replace(/>/g,'&gt;'); box.innerHTML='<pre>'+safe+'</pre>'; }
-};
-const params=new URLSearchParams(location.search);
-const id=params.get('id');
-const sub=params.get('site');
-const viewId = sub || id;
-if(viewId){
-  document.getElementById('app').innerHTML='<p>Loading your secure project from SANIZAKSON...</p>';
-  const snap=await getDoc(doc(db,"projects",viewId));
-  if(snap.exists()){
-    const data=snap.data();
-    if(data.fileType==='code'){ document.open(); document.write('<pre style="font-family:monospace;padding:16px;white-space:pre-wrap">'+data.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>'); document.close(); }
-    else { document.open(); document.write(data.code); document.close(); }
-  } else { document.getElementById('app').innerHTML='Project not found. This sanizakson.com name is free!'; }
-} else {
-  document.getElementById('pubBtn').onclick=async()=>{
-    const code=document.getElementById('code').value;
-    const name=document.getElementById('name').value||'My Project';
-    const pin=document.getElementById('pin').value;
-    let subdomain=subInput.value.trim().toLowerCase();
-    const fileType=document.getElementById('fileType').value;
-    if(!subdomain){ alert('Write your subdomain first! e.g sani'); return; }
-    if(!/^[a-z0-9-]{3,30}$/.test(subdomain)){ alert('Subdomain must be 3-30 letters, numbers, - only. No space.'); return; }
-    if(pin!==MY_PIN){ alert('Wrong PIN. Only Sani can publish.'); return; }
-    if(!code){ alert('Upload a file or paste your code first'); return; }
-    document.getElementById('status').innerText='Checking if '+subdomain+'.sanizakson.com is free...';
-    try{
-      const existing=await getDoc(doc(db,"projects",subdomain));
-      if(existing.exists()){ alert('This name is taken! Try another subdomain.'); return; }
-      document.getElementById('status').innerText='Publishing securely... wait small';
-      await setDoc(doc(db,"projects",subdomain),{code:code,name:name,subdomain:subdomain,fileType:fileType,createdAt:Date.now()});
-      const link=location.origin+location.pathname+'?site='+subdomain;
-      const pretty=subdomain+'.sanizakson.com';
-      document.getElementById('link').innerHTML='<b>'+name+' is LIVE! 🔥</b><br><br>Your SANIZAKSON name: <b>'+pretty+'</b><br><br>Real share link:<br>'+link+'<br><br><button onclick="navigator.clipboard.writeText(\''+link+'\')">COPY LINK</button>';
-      document.getElementById('status').innerText='Done. Send only this link to people.';
-    }catch(e){ document.getElementById('status').innerText='Error: '+e.message; }
-  };
-}
+const liveLink=document.getElementById('liveLink'); const subStatus=document.getElementById('subStatus');
+subInput.addEventListener('input',()=>{ let v=subInput.value.toLowerCase().replace(/[^a-z0-9-]/g,''); subInput.value=v; if(!v){ liveLink.innerHTML='Your link will be: <b>...</b>'; return; } liveLink.innerHTML='Your link will be: <b>'+v+'.sanizakson.com</b>'; checkSub(v); });
+async function checkSub(v){ try{ const snap=await getDoc(doc(db,"projects",v)); if(snap.exists()){ subStatus.innerHTML='<span class="error">❌ Taken!</span>'; } else { subStatus.innerHTML='<span class="success">✅ Available!</span>'; } }catch(e){ subStatus.innerHTML=''; } }
+document.getElementById('fileInput').addEventListener('change', (e)=>{ const file=e.target.files[0]; if(!file) return; document.getElementById('fileName').innerText='You uploaded: '+file.name; const reader=new FileReader(); reader.onload=()=>{ document.getElementById('code').value=reader.result; const ext=file.name.split('.').pop().toLowerCase(); document.getElementById('fileType').value=(ext==='html'||ext==='htm')?'html':'code'; if(!document.getElementById('name').value) document.getElementById('name').value=file.name; }; reader.readAsText(file); });
+window.preview=()=>{ const code=document.getElementById('code').value; const type=document.getElementById('fileType').value; const box=document.getElementById('preview'); if(!code){ box.innerHTML='<p style="padding:12px;color:#000">Upload or paste code first.</p>'; return; } if(type==='html'){ box.innerHTML='<iframe srcdoc="'+code.replace(/"/g,'&quot;')+'"></iframe>'; } else { box.innerHTML='<pre>'+code.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>'; } };
+const params=new URLSearchParams(location.search); const viewId=params.get('site')||params.get('id');
+if(viewId){ document.getElementById('app').innerHTML='<p>Loading...</p>'; const snap=await getDoc(doc(db,"projects",viewId)); if(snap.exists()){ const data=snap.data(); if(data.fileType==='code'){ document.open(); document.write('<pre style="font-family:monospace;padding:16px;white-space:pre-wrap">'+data.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>'); document.close(); } else { document.open(); document.write(data.code); document.close(); } } else { document.getElementById('app').innerHTML='Project not found.'; } }
+else { document.getElementById('pubBtn').onclick=async()=>{ const code=document.getElementById('code').value; const name=document.getElementById('name').value||'My Project'; const pin=document.getElementById('pin').value; let subdomain=subInput.value.trim().toLowerCase(); const fileType=document.getElementById('fileType').value; if(!subdomain){ alert('Write your subdomain first!'); return; } if(pin!==MY_PIN){ alert('Wrong PIN. Only Sani can publish.'); return; } if(!code){ alert('Upload a file or paste your code first'); return; } try{ const existing=await getDoc(doc(db,"projects",subdomain)); if(existing.exists()){ alert('This name is taken!'); return; } await setDoc(doc(db,"projects",subdomain),{code:code,name:name,subdomain:subdomain,fileType:fileType,createdAt:Date.now()}); const link=location.origin+location.pathname+'?site='+subdomain; document.getElementById('link').innerHTML='<b>'+name+' is LIVE! 🔥</b><br><br>Real share link:<br>'+link+'<br><br><button onclick="navigator.clipboard.writeText(\''+link+'\')">COPY LINK</button>'; document.getElementById('status').innerText='Done.'; }catch(e){ document.getElementById('status').innerText='Error: '+e.message; } }; }
 </script>
 </body>
 </html>
