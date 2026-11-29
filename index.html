@@ -4,26 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SANIZAKSON - Host + App Maker</title>
-<link id="manifestLink" rel="manifest" href="">
 <meta name="theme-color" content="#ec4899">
-<script>
-// === MANIFEST IS INSIDE THIS ONE CODE - NO SEPARATE FILE NEEDED ===
-const myManifest = {
-  name: "SANIZAKSON - Host + App Maker",
-  short_name: "SANIZAKSON",
-  description: "Better than Tiiny - Make Website Link and Real APK in one place. By Sani Zakariyya Usman, Pambegua",
-  start_url: "./",
-  display: "standalone",
-  background_color: "#0f172a",
-  theme_color: "#ec4899",
-  icons: [
-    {src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>", sizes: "192x192", type: "image/svg+xml"},
-    {src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>", sizes: "512x512", type: "image/svg+xml"}
-  ]
-};
-const blob = new Blob([JSON.stringify(myManifest)], {type: "application/json"});
-document.getElementById("manifestLink").href = URL.createObjectURL(blob);
-</script>
 <style>
 *{box-sizing:border-box}
 body{font-family:sans-serif;margin:0;background:#0f172a;color:#fff;padding:16px}
@@ -64,7 +45,7 @@ pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-s
 <body>
 <div id="app">
 <div class="top"><h1>SANIZAKSON 🚀</h1><span class="badge">By Sani Zakariyya Usman</span></div>
-<p>Better than Tiiny. Host + App Maker in ONE Link. Secure. Beautiful.</p>
+<p>Better than Tiiny. Host + App Maker in ONE Link. Simple. No Wahala.</p>
 <div class="tabs">
 <button class="tab-btn active" id="tabHost" onclick="showTab('host')">🌐 MAKE WEBSITE LINK</button>
 <button class="tab-btn" id="tabApp" onclick="showTab('app')">📱 MAKE APP</button>
@@ -77,12 +58,12 @@ pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-s
 <p class="small" id="subStatus"></p>
 <label>2. Project Name</label>
 <input id="name" placeholder="Project name e.g School Form">
-<label>3. Upload File - ANY Programming Language</label>
+<label>3. Upload File</label>
 <div class="file-box"><label class="file-label" for="fileInput">📁 TAP TO UPLOAD FILE</label><input type="file" id="fileInput"><div id="fileName">No file chosen yet.</div></div>
-<label>Or Paste / Write Code Here</label>
+<label>Or Paste Code Here</label>
 <textarea id="code" placeholder="Paste your code here..."></textarea>
 <label>File Type</label>
-<select id="fileType"><option value="html">HTML - Show as Website</option><option value="code">Other Language - Show as Beautiful Code</option></select>
+<select id="fileType"><option value="html">HTML - Show as Website</option><option value="code">Other Language - Show as Code</option></select>
 <button class="ghost" onclick="preview()">👀 PREVIEW BEFORE PUBLISH</button>
 <div id="preview"></div>
 <label>4. Your Security PIN To Publish</label>
@@ -93,8 +74,8 @@ pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-s
 </div>
 
 <div id="appSection" class="card" style="display:none">
-<h2 style="color:#f472b6;margin:0">✨ SANI APP MAKER V2 ✨</h2>
-<p class="small">Turn your link to REAL APK. Real Icon. Shows in Xender. No Chrome symbol.</p>
+<h2 style="color:#f472b6;margin:0">✨ SANI APP MAKER ✨</h2>
+<p class="small">Turn your link to REAL APK. Simple. No PWABuilder. No Manifest.</p>
 <label>1. App Name</label>
 <input id="appName" placeholder="Example: My School App">
 <label>2. Your Website Link (from Tab 1)</label>
@@ -111,20 +92,18 @@ pre{white-space:pre-wrap;padding:12px;color:#000;background:#fff;margin:0;font-s
 <button class="icon-btn" onclick="pickSym(this,'⭐')">⭐</button>
 <button class="icon-btn" onclick="pickSym(this,'📚')">📚</button>
 </div>
-<label>4. Choose Colour</label>
-<select id="appColor"><option value="#065f46">Green - Pambegua Green</option><option value="#1e40af">Blue</option><option value="#b45309">Gold</option><option value="#ec4899">Pink - SANIZAKSON</option></select>
-<label>5. Permission Code From Sani</label>
+<label>4. Permission Code From Sani</label>
 <input id="appPin" type="password" placeholder="Enter Permission Code From Sani">
-<button onclick="buildApp()">🚀 BUILD MY REAL APK</button>
+<button onclick="buildApp()">🚀 BUILD MY REAL APK - SIMPLE WAY</button>
 <div id="appResult">
 <h3 id="resAppName"></h3>
 <p id="resAppInfo" class="small"></p>
-<a id="apkLink" class="apk-btn" href="#" target="_blank">📦 CLICK HERE - BUILD APK ON PWABuilder</a>
+<p class="small" style="background:#065f46;padding:10px;border-radius:10px">HOW TO DO IT IN 1 MINUTE:<br>1. Touch the orange button below<br>2. In AppsGeyser, paste your link, put your App Name, upload your icon picture<br>3. Touch CREATE -> Download APK -> Send on Xender. Done!</p>
+<a id="apkLink" class="apk-btn" href="#" target="_blank">📦 CLICK HERE - CREATE APK ON APPSGEYSER (SIMPLE)</a>
 <a id="openAppLink" href="#" target="_blank" style="display:block;background:#22c55e;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;text-align:center;margin-top:10px;">👀 PREVIEW MY APP</a>
-<p class="small" style="margin-top:10px">In PWABuilder: Touch Edit Your Manifest -> Upload your icon picture -> Touch Package -> Android -> Download APK. That APK will show in Xender.</p>
 </div>
 </div>
-<p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Powered by SANIZAKSON - Pambegua, Kubau, Kaduna. or call sani for code phone=08142555615, 09032287375</p>
+<p style="font-size:12px;opacity:.7">Security: Only owner with PIN can publish. Powered by SANIZAKSON - Pambegua, Kubau, Kaduna. or call sanizakson phone 08142555615, 09032287375</p>
 </div>
 
 <script>
@@ -138,7 +117,7 @@ let chosenSym="⭐"; let chosenPic="";
 function pickSym(btn,s){ chosenSym=s; chosenPic=""; document.querySelectorAll('.icon-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
 document.getElementById('appPic').addEventListener('change', function(e){
   let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=function(ev){ chosenPic=ev.target.result; chosenSym=""; alert("Your picture is ready as icon! Remember to upload same picture in PWABuilder as icon."); }; r.readAsDataURL(f);
+  let r=new FileReader(); r.onload=function(ev){ chosenPic=ev.target.result; chosenSym=""; alert("Your picture is ready! Remember to upload same picture in AppsGeyser as icon."); }; r.readAsDataURL(f);
 });
 function buildApp(){
   let name=document.getElementById('appName').value.trim();
@@ -149,7 +128,7 @@ function buildApp(){
   if(pin!=="80917074"){ alert("❌ Wrong Permission Code! Call Sani: 08142555615 / 09032287375"); return; }
   document.getElementById('resAppName').innerText="✅ "+name+" is Ready!";
   document.getElementById('resAppInfo').innerText="Link: "+link+" | Icon: "+(chosenPic?"Your Picture":chosenSym);
-  document.getElementById('apkLink').href="https://www.pwabuilder.com/packaging?url="+encodeURIComponent(link);
+  document.getElementById('apkLink').href="https://appsgeyser.com/create-app/";
   document.getElementById('openAppLink').href=link;
   document.getElementById('appResult').style.display='block';
   document.getElementById('appResult').scrollIntoView({behavior:'smooth'});
